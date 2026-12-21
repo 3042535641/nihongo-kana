@@ -1,5 +1,5 @@
 const BASE=self.registration.scope;
-const CACHE='nihongo-kana-f25bf97dbd', CORE=["index.html","icon-180.png","icon-192.png","icon-512.png","manifest.webmanifest"];
+const CACHE='nihongo-kana-90f1a6f613', CORE=["index.html","icon-180.png","icon-192.png","icon-512.png","manifest.webmanifest"];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const bin=await caches.open(CACHE);await bin.addAll(CORE.map(p=>new Request(new URL(p,BASE),{cache:'reload'})));await self.skipWaiting()
 })()));
@@ -7,7 +7,11 @@ self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 async function fromCache(req){
  const cache=await caches.open(CACHE);
  const path=req.mode==='navigate'?new URL('index.html',BASE).href:req.url;
- const have=await cache.match(path);
+ let have=await cache.match(path);
+ if(!have&&req.url.endsWith('.mp3')){
+   const old=await caches.match(path);
+   if(old&&old.status===200)have=old
+ }
  if(!have)return fetch(req);
  let range=req.headers.get('range');
  if(!range||!req.url.endsWith('.mp3'))return have;
